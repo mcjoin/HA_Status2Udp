@@ -86,6 +86,54 @@ async def test_flow_and_sending(hass: HomeAssistant, receiver) -> None:
     await hass.async_block_till_done()
     assert await _drain(receiver) == [b"ha/binary_sensor.door=1", b"ha/sensor.temp=22"]
 
+    # Same value as last sent -> nothing, also across unavailable and "22.0".
+    hass.states.async_set("sensor.temp", "unavailable")
+    hass.states.async_set("sensor.temp", "22")
+    hass.states.async_set("sensor.temp", "22.0")
+    hass.states.async_set("binary_sensor.door", "off")
+    await hass.async_block_till_done()
+    assert await _drain(receiver) == [b"ha/binary_sensor.door=0"]
+
+
+async def test_reload_sends_only_changes(hass: HomeAssistant, receiver) -> None:
+    entry = await _setup(hass, receiver.port)
+    assert len(await _drain(receiver)) == 2
+
+    # Reload without changes -> nothing is sent again.
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert await _drain(receiver) == []
+
+    # Change while unloaded -> only that value is sent after setup.
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    hass.states.async_set("sensor.temp", "19")
+    hass.states.async_set("binary_sensor.door", "unavailable")
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert await _drain(receiver) == [b"ha/sensor.temp=19"]
+
+
+async def test_refresh_interval_resends_all(hass: HomeAssistant, receiver) -> None:
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+
+    entry = await _setup(hass, receiver.port)
+    await _drain(receiver)
+    hass.config_entries.async_update_entry(
+        entry, options={**entry.options, "refresh_interval": 60}
+    )
+    await hass.async_block_till_done()
+    assert await _drain(receiver) == []
+
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=61))
+    await hass.async_block_till_done()
+    assert sorted(await _drain(receiver)) == [
+        b"ha/binary_sensor.door=0",
+        b"ha/sensor.temp=21.5",
+    ]
+
 
 async def test_duplicate_aborts_with_error(hass: HomeAssistant, receiver) -> None:
     await _setup(hass, receiver.port)
@@ -119,7 +167,7 @@ async def test_options_entities(hass: HomeAssistant, receiver) -> None:
     assert entry.options["entities"] == ["sensor.temp"]
     assert entry.options["host"] == "127.0.0.1"
 
-    await _drain(receiver)  # resend after reload
+    assert await _drain(receiver) == []  # nothing changed -> nothing resent
     hass.states.async_set("binary_sensor.door", "on")
     hass.states.async_set("sensor.temp", "23")
     await hass.async_block_till_done()

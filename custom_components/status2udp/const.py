@@ -11,7 +11,7 @@ CONF_REFRESH_INTERVAL = "refresh_interval"
 DEFAULT_NAME = "Home Assistant"
 DEFAULT_PORT = 7000
 DEFAULT_PREFIX = "ha/"
-DEFAULT_REFRESH_INTERVAL = 300  # seconds, 0 = disabled
+DEFAULT_REFRESH_INTERVAL = 0  # seconds, 0 = disabled (only changes are sent)
 
 # Pause between packets when sending many values at once (seconds).
 BULK_SEND_DELAY = 0.01

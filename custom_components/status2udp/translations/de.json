@@ -8,7 +8,7 @@
           "entities": "Entitäten"
         },
         "data_description": {
-          "entities": "Ein/Aus-artige Zustände (on, open, home, locked, …) werden als 1/0 gesendet, numerische Zustände als Zahl. Andere Zustände werden übersprungen."
+          "entities": "Ein/Aus-artige Zustände (on, open, home, locked, …) werden als 1/0 gesendet, numerische Zustände als Zahl. Andere Zustände werden übersprungen. Es werden nur Werte gesendet, die sich vom zuletzt gesendeten Wert unterscheiden."
         }
       },
       "miniserver": {
@@ -24,7 +24,7 @@
           "name": "Wird auch als Titel des virtuellen UDP-Eingangs in Loxone verwendet.",
           "port": "Muss zum Port des virtuellen UDP-Eingangs in Loxone Config passen.",
           "prefix": "Pakete haben die Form PRÄFIX + entity_id + \"=\" + Wert, z. B. ha/sensor.temperatur=21.5.",
-          "refresh_interval": "Alle Werte regelmäßig erneut senden (z. B. nach Neustart des Miniservers). 0 = aus."
+          "refresh_interval": "Es werden nur geänderte Werte gesendet. Optional: ALLE Werte zyklisch erneut senden, auch unveränderte (z. B. nach Neustart des Miniservers). 0 = aus."
         }
       }
     },
@@ -62,7 +62,7 @@
         },
         "data_description": {
           "prefix": "Nach einer Änderung des Präfix muss die Vorlage in Loxone Config neu importiert werden.",
-          "refresh_interval": "Alle Werte regelmäßig erneut senden. 0 = aus."
+          "refresh_interval": "Es werden nur geänderte Werte gesendet. Optional: ALLE Werte zyklisch erneut senden, auch unveränderte (z. B. nach Neustart des Miniservers). 0 = aus."
         }
       },
       "loxone_template": {

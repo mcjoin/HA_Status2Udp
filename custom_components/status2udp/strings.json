@@ -8,7 +8,7 @@
           "entities": "Entities"
         },
         "data_description": {
-          "entities": "On/off-like states (on, open, home, locked, ...) are sent as 1/0, numeric states as number. Other states are skipped."
+          "entities": "On/off-like states (on, open, home, locked, ...) are sent as 1/0, numeric states as number. Other states are skipped. Only values that differ from the last value sent are transmitted."
         }
       },
       "miniserver": {
@@ -24,7 +24,7 @@
           "name": "Also used as title of the Loxone virtual UDP input.",
           "port": "Must match the port of the virtual UDP input in Loxone Config.",
           "prefix": "Packets look like PREFIX + entity_id + \"=\" + value, e.g. ha/sensor.temperature=21.5.",
-          "refresh_interval": "Resend all values periodically (e.g. after a Miniserver restart). 0 = off."
+          "refresh_interval": "Only changed values are sent. Optional: resend ALL values periodically, even unchanged ones (e.g. after a Miniserver restart). 0 = off."
         }
       }
     },
@@ -62,7 +62,7 @@
         },
         "data_description": {
           "prefix": "Changing the prefix requires re-importing the template in Loxone Config.",
-          "refresh_interval": "Resend all values periodically. 0 = off."
+          "refresh_interval": "Only changed values are sent. Optional: resend ALL values periodically, even unchanged ones (e.g. after a Miniserver restart). 0 = off."
         }
       },
       "loxone_template": {

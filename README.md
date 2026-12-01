@@ -8,7 +8,8 @@ Home-Assistant-Integration, die Zustandsänderungen ausgewählter Entitäten per
 - Entitäten und Miniserver-Einstellungen jederzeit über **Konfigurieren** änderbar
 - Ein/Aus-Zustände → `1`/`0`, numerische Zustände → Zahl (Punkt als Dezimaltrennzeichen)
 - `unavailable`/`unknown` und nicht-numerische Zustände werden nicht gesendet (Loxone behält den letzten Wert)
-- Beim Start und optional zyklisch (z. B. alle 300 s) werden alle Werte erneut gesendet – damit sind die Werte nach einem Neustart des Miniservers sofort wieder da
+- **Nur Änderungen:** Ein Wert wird nur gesendet, wenn er sich vom zuletzt gesendeten Wert unterscheidet. Der letzte Wert je Entität wird gespeichert, auch über Neustarts von Home Assistant hinweg (`on → unavailable → on` sendet also nichts erneut). Beim Start werden nur Werte gesendet, die sich in der Zwischenzeit geändert haben.
+- Optional: Wiederholungsintervall, das zyklisch **alle** Werte sendet, auch unveränderte (z. B. damit nach einem Neustart des Miniservers alles wieder da ist). Standard: aus (0)
 - Download einer **VIU_*.xml** für *Virtueller UDP Eingang → Vorlage importieren* in Loxone Config
 - Mehrere Miniserver = mehrere Einträge der Integration
 

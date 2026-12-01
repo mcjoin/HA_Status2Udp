@@ -8,7 +8,7 @@ from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 
-from .bridge import Status2UdpBridge
+from .bridge import Status2UdpBridge, last_sent_store
 from .const import DOMAIN
 from .download import LoxoneTemplateView
 
@@ -25,7 +25,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 async def async_setup_entry(hass: HomeAssistant, entry: Status2UdpConfigEntry) -> bool:
     """Set up a Miniserver connection from a config entry."""
-    bridge = Status2UdpBridge(hass, dict(entry.options))
+    bridge = Status2UdpBridge(hass, entry.entry_id, dict(entry.options))
     try:
         await bridge.async_start()
     except OSError as err:
@@ -43,6 +43,11 @@ async def async_unload_entry(hass: HomeAssistant, entry: Status2UdpConfigEntry) 
     """Unload a config entry."""
     await entry.runtime_data.async_stop()
     return True
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Delete the stored last values when the entry is removed."""
+    await last_sent_store(hass, entry.entry_id).async_remove()
 
 
 async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
