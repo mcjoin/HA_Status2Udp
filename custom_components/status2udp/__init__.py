@@ -11,6 +11,7 @@ from homeassistant.helpers.typing import ConfigType
 from .bridge import Status2UdpBridge, last_sent_store
 from .const import DOMAIN
 from .download import LoxoneTemplateView
+from .services import async_setup_services
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -18,8 +19,9 @@ type Status2UdpConfigEntry = ConfigEntry[Status2UdpBridge]
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Register the template download view once."""
+    """Register the template download view and the actions once."""
     hass.http.register_view(LoxoneTemplateView())
+    async_setup_services(hass)
     return True
 
 

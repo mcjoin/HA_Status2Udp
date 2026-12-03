@@ -203,3 +203,65 @@ async def test_template_download(hass: HomeAssistant, hass_client_no_auth, recei
 
     result = await hass.config_entries.options.async_configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.CREATE_ENTRY
+
+
+async def test_actions(hass: HomeAssistant, receiver) -> None:
+    entry = await _setup(hass, receiver.port)
+    await _drain(receiver)
+
+    # Repeated values are always sent (no dedupe for actions).
+    for _ in range(2):
+        await hass.services.async_call(
+            DOMAIN, "send_switch", {"name": "licht", "state": True}, blocking=True
+        )
+    await hass.services.async_call(
+        DOMAIN, "send_switch", {"name": "licht", "state": "off"}, blocking=True
+    )
+    await hass.services.async_call(
+        DOMAIN,
+        "send_value",
+        {"config_entry_id": entry.entry_id, "name": "pv", "value": 1234.5},
+        blocking=True,
+    )
+    assert await _drain(receiver) == [
+        b"ha/licht=1",
+        b"ha/licht=1",
+        b"ha/licht=0",
+        b"ha/pv=1234.5",
+    ]
+
+    loop = asyncio.get_running_loop()
+    start = loop.time()
+    await hass.services.async_call(
+        DOMAIN, "send_pulse", {"name": "klingel", "duration": 200}, blocking=True
+    )
+    assert loop.time() - start >= 0.2
+    assert await _drain(receiver) == [b"ha/klingel=1", b"ha/klingel=0"]
+
+
+async def test_action_validation(hass: HomeAssistant, receiver) -> None:
+    import voluptuous as vol
+
+    from homeassistant.exceptions import ServiceValidationError
+
+    entry = await _setup(hass, receiver.port)
+    await _drain(receiver)
+
+    with pytest.raises(vol.Invalid):
+        await hass.services.async_call(
+            DOMAIN, "send_value", {"name": "a=b", "value": "1"}, blocking=True
+        )
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(
+            DOMAIN,
+            "send_switch",
+            {"config_entry_id": "nope", "name": "x", "state": True},
+            blocking=True,
+        )
+
+    await hass.config_entries.async_unload(entry.entry_id)
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(
+            DOMAIN, "send_switch", {"name": "x", "state": True}, blocking=True
+        )
+    assert await _drain(receiver) == []

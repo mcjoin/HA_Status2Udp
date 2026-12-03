@@ -76,5 +76,78 @@
       "invalid_prefix": "Das Präfix darf weder einen Backslash noch '=' enthalten.",
       "already_configured": "Dieser Miniserver (Host und Port) ist bereits eingerichtet."
     }
+  },
+  "services": {
+    "send_switch": {
+      "name": "Schalter senden",
+      "description": "Sendet 1 (ein) oder 0 (aus) an den Loxone Miniserver – ohne zugehörige Entität.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Miniserver",
+          "description": "Eintrag der Integration. Nur nötig, wenn mehrere Miniserver eingerichtet sind."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Wird als PRÄFIX + NAME + \"=\" + Wert gesendet, z. B. ha/klingel=1. In Loxone als Befehlserkennung ha/NAME=\\v anlegen. Ohne '=', '\\' und Leerzeichen."
+        },
+        "state": {
+          "name": "Zustand",
+          "description": "Ein sendet 1, aus sendet 0."
+        }
+      }
+    },
+    "send_pulse": {
+      "name": "Impuls senden",
+      "description": "Sendet 1, wartet die angegebene Dauer und sendet dann 0 (Taster).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Miniserver",
+          "description": "Eintrag der Integration. Nur nötig, wenn mehrere Miniserver eingerichtet sind."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Wird als PRÄFIX + NAME + \"=\" + Wert gesendet, z. B. ha/klingel=1. In Loxone als Befehlserkennung ha/NAME=\\v anlegen. Ohne '=', '\\' und Leerzeichen."
+        },
+        "duration": {
+          "name": "Dauer",
+          "description": "Zeit zwischen 1 und 0 in Millisekunden."
+        }
+      }
+    },
+    "send_value": {
+      "name": "Wert senden",
+      "description": "Sendet einen beliebigen Wert (z. B. aus einem Template berechnet) an den Loxone Miniserver.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Miniserver",
+          "description": "Eintrag der Integration. Nur nötig, wenn mehrere Miniserver eingerichtet sind."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Wird als PRÄFIX + NAME + \"=\" + Wert gesendet, z. B. ha/klingel=1. In Loxone als Befehlserkennung ha/NAME=\\v anlegen. Ohne '=', '\\' und Leerzeichen."
+        },
+        "value": {
+          "name": "Wert",
+          "description": "Gesendeter Text, z. B. 21.5. Loxone liest Zahlen mit Punkt als Dezimaltrennzeichen."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "entry_not_found": {
+      "message": "Kein Status2UDP-Eintrag mit der ID {entry_id} gefunden."
+    },
+    "entry_not_loaded": {
+      "message": "Der Eintrag {title} ist nicht geladen."
+    },
+    "no_entry": {
+      "message": "Es ist kein Status2UDP-Eintrag geladen."
+    },
+    "entry_required": {
+      "message": "Mehrere Miniserver eingerichtet – bitte einen auswählen."
+    },
+    "send_failed": {
+      "message": "Senden an {host}:{port} fehlgeschlagen."
+    }
   }
 }

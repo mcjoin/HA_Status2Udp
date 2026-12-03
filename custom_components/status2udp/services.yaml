@@ -1,0 +1,54 @@
+send_switch:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: status2udp
+    name:
+      required: true
+      example: "kueche_licht_aus"
+      selector:
+        text:
+    state:
+      required: true
+      default: true
+      selector:
+        boolean:
+
+send_pulse:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: status2udp
+    name:
+      required: true
+      example: "klingel"
+      selector:
+        text:
+    duration:
+      default: 500
+      selector:
+        number:
+          min: 0
+          max: 600000
+          step: 1
+          unit_of_measurement: ms
+          mode: box
+
+send_value:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: status2udp
+    name:
+      required: true
+      example: "pv_ueberschuss"
+      selector:
+        text:
+    value:
+      required: true
+      example: "1234.5"
+      selector:
+        text:
