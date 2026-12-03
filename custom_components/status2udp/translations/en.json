@@ -76,5 +76,78 @@
       "invalid_prefix": "The prefix must not contain a backslash or '='.",
       "already_configured": "This Miniserver (host and port) is already configured."
     }
+  },
+  "services": {
+    "send_switch": {
+      "name": "Send switch",
+      "description": "Sends 1 (on) or 0 (off) to the Loxone Miniserver – no entity needed.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Miniserver",
+          "description": "Integration entry. Only needed if more than one Miniserver is configured."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Sent as PREFIX + name + \"=\" + value, e.g. ha/doorbell=1. Create a command with recognition ha/<name>=\\v in Loxone. No '=', '\\' or spaces."
+        },
+        "state": {
+          "name": "State",
+          "description": "On sends 1, off sends 0."
+        }
+      }
+    },
+    "send_pulse": {
+      "name": "Send pulse",
+      "description": "Sends 1, waits for the given duration, then sends 0 (push button).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Miniserver",
+          "description": "Integration entry. Only needed if more than one Miniserver is configured."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Sent as PREFIX + name + \"=\" + value, e.g. ha/doorbell=1. Create a command with recognition ha/<name>=\\v in Loxone. No '=', '\\' or spaces."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "Time between 1 and 0 in milliseconds."
+        }
+      }
+    },
+    "send_value": {
+      "name": "Send value",
+      "description": "Sends any value (e.g. computed by a template) to the Loxone Miniserver.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Miniserver",
+          "description": "Integration entry. Only needed if more than one Miniserver is configured."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Sent as PREFIX + name + \"=\" + value, e.g. ha/doorbell=1. Create a command with recognition ha/<name>=\\v in Loxone. No '=', '\\' or spaces."
+        },
+        "value": {
+          "name": "Value",
+          "description": "Text to send, e.g. 21.5. Loxone reads numbers with a dot as decimal separator."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "entry_not_found": {
+      "message": "No Status2UDP entry with ID {entry_id} found."
+    },
+    "entry_not_loaded": {
+      "message": "The entry {title} is not loaded."
+    },
+    "no_entry": {
+      "message": "No Status2UDP entry is loaded."
+    },
+    "entry_required": {
+      "message": "More than one Miniserver is configured – please select one."
+    },
+    "send_failed": {
+      "message": "Sending to {host}:{port} failed."
+    }
   }
 }

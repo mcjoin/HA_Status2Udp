@@ -40,6 +40,36 @@ Das Präfix (Standard `ha/`) verhindert, dass sich Befehlserkennungen überschne
 | Zahl, z. B. `21.50` | `21.5` |
 | `unavailable`, `unknown`, sonstiger Text | – (nicht gesendet) |
 
+## Aktionen (für Automationen und Skripte)
+
+Für berechnete Zustände, zu denen es keine Entität gibt, bietet die Integration drei Aktionen. Sie senden **immer** (auch wenn der Wert gleich bleibt) im selben Format `<Präfix><Name>=<Wert>`:
+
+| Aktion | sendet |
+|---|---|
+| `status2udp.send_switch` | `1` (state: an) bzw. `0` (state: aus) |
+| `status2udp.send_pulse` | `1`, wartet `duration` ms (Standard 500), dann `0` |
+| `status2udp.send_value` | beliebigen Wert, z. B. aus einem Template |
+
+`config_entry_id` (Miniserver) ist nur nötig, wenn mehrere Miniserver eingerichtet sind. Der Name darf kein `=`, `\` oder Leerzeichen enthalten.
+
+```yaml
+actions:
+  - action: status2udp.send_switch
+    data:
+      name: anwesend
+      state: "{{ is_state('person.anna', 'home') or is_state('person.ben', 'home') }}"
+  - action: status2udp.send_pulse
+    data:
+      name: klingel
+      duration: 300
+  - action: status2udp.send_value
+    data:
+      name: pv_ueberschuss
+      value: "{{ (states('sensor.pv_leistung') | float(0) - states('sensor.verbrauch') | float(0)) | round(1) }}"
+```
+
+In Loxone Config dafür im virtuellen UDP-Eingang je Name einen Befehl mit Befehlserkennung `ha/<Name>=\v` anlegen (z. B. `ha/klingel=\v`, digital). Diese Befehle stehen nicht in der Importvorlage.
+
 ## Loxone-Vorlage
 
 Einstellungen → Geräte & Dienste → Status2UDP → **Konfigurieren** → **Loxone-Importvorlage herunterladen**.

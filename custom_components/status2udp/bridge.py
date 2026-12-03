@@ -142,19 +142,28 @@ class Status2UdpBridge:
                 await asyncio.sleep(BULK_SEND_DELAY)
 
     @callback
-    def _send(self, entity_id: str, value: str, force: bool = False) -> bool:
-        """Send a value unless it equals the last value sent. Returns True if sent."""
+    def send_raw(self, name: str, value: str) -> bool:
+        """Send PREFIX + name = value unconditionally (actions). Returns True if sent."""
         if self._transport is None:
             return False
-        if not force and self._last_sent.get(entity_id) == value:
-            return False
-        payload = build_message(self.prefix, entity_id, value)
+        payload = build_message(self.prefix, name, value)
         try:
             self._transport.sendto(payload)
         except OSError as err:
             _LOGGER.warning("Sending to %s:%s failed: %s", self.host, self.port, err)
             return False
         _LOGGER.debug("Sent %s to %s:%s", payload, self.host, self.port)
+        return True
+
+    @callback
+    def _send(self, entity_id: str, value: str, force: bool = False) -> bool:
+        """Send a value unless it equals the last value sent. Returns True if sent."""
+        if self._transport is None:
+            return False
+        if not force and self._last_sent.get(entity_id) == value:
+            return False
+        if not self.send_raw(entity_id, value):
+            return False
         self._last_sent[entity_id] = value
         self._store.async_delay_save(self._data_to_save, SAVE_DELAY)
         return True
