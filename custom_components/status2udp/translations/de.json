@@ -88,7 +88,7 @@
         },
         "name": {
           "name": "Name",
-          "description": "Wird als PRÄFIX + Name + \"=\" + Wert gesendet, z. B. ha/klingel=1. In Loxone als Befehlserkennung ha/<Name>=\\v anlegen. Ohne '=', '\\' und Leerzeichen."
+          "description": "Wird als PRÄFIX + NAME + \"=\" + Wert gesendet, z. B. ha/klingel=1. In Loxone als Befehlserkennung ha/NAME=\\v anlegen. Ohne '=', '\\' und Leerzeichen."
         },
         "state": {
           "name": "Zustand",
@@ -106,7 +106,7 @@
         },
         "name": {
           "name": "Name",
-          "description": "Wird als PRÄFIX + Name + \"=\" + Wert gesendet, z. B. ha/klingel=1. In Loxone als Befehlserkennung ha/<Name>=\\v anlegen. Ohne '=', '\\' und Leerzeichen."
+          "description": "Wird als PRÄFIX + NAME + \"=\" + Wert gesendet, z. B. ha/klingel=1. In Loxone als Befehlserkennung ha/NAME=\\v anlegen. Ohne '=', '\\' und Leerzeichen."
         },
         "duration": {
           "name": "Dauer",
@@ -124,7 +124,7 @@
         },
         "name": {
           "name": "Name",
-          "description": "Wird als PRÄFIX + Name + \"=\" + Wert gesendet, z. B. ha/klingel=1. In Loxone als Befehlserkennung ha/<Name>=\\v anlegen. Ohne '=', '\\' und Leerzeichen."
+          "description": "Wird als PRÄFIX + NAME + \"=\" + Wert gesendet, z. B. ha/klingel=1. In Loxone als Befehlserkennung ha/NAME=\\v anlegen. Ohne '=', '\\' und Leerzeichen."
         },
         "value": {
           "name": "Wert",

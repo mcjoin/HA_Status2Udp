@@ -88,7 +88,7 @@
         },
         "name": {
           "name": "Name",
-          "description": "Sent as PREFIX + name + \"=\" + value, e.g. ha/doorbell=1. Create a command with recognition ha/<name>=\\v in Loxone. No '=', '\\' or spaces."
+          "description": "Sent as PREFIX + NAME + \"=\" + value, e.g. ha/doorbell=1. Create a command with recognition ha/NAME=\\v in Loxone. No '=', '\\' or spaces."
         },
         "state": {
           "name": "State",
@@ -106,7 +106,7 @@
         },
         "name": {
           "name": "Name",
-          "description": "Sent as PREFIX + name + \"=\" + value, e.g. ha/doorbell=1. Create a command with recognition ha/<name>=\\v in Loxone. No '=', '\\' or spaces."
+          "description": "Sent as PREFIX + NAME + \"=\" + value, e.g. ha/doorbell=1. Create a command with recognition ha/NAME=\\v in Loxone. No '=', '\\' or spaces."
         },
         "duration": {
           "name": "Duration",
@@ -124,7 +124,7 @@
         },
         "name": {
           "name": "Name",
-          "description": "Sent as PREFIX + name + \"=\" + value, e.g. ha/doorbell=1. Create a command with recognition ha/<name>=\\v in Loxone. No '=', '\\' or spaces."
+          "description": "Sent as PREFIX + NAME + \"=\" + value, e.g. ha/doorbell=1. Create a command with recognition ha/NAME=\\v in Loxone. No '=', '\\' or spaces."
         },
         "value": {
           "name": "Value",
