@@ -3,17 +3,21 @@
 from __future__ import annotations
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
-from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import config_validation as cv, entity_registry as er
 from homeassistant.helpers.typing import ConfigType
 
 from .bridge import Status2UdpBridge, last_sent_store
 from .const import DOMAIN
 from .download import LoxoneTemplateView
+from .entity import source_from_unique_id
 from .services import async_setup_services
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+PLATFORMS = [Platform.BUTTON, Platform.NUMBER, Platform.SWITCH]
 
 type Status2UdpConfigEntry = ConfigEntry[Status2UdpBridge]
 
@@ -37,14 +41,28 @@ async def async_setup_entry(hass: HomeAssistant, entry: Status2UdpConfigEntry) -
         ) from err
 
     entry.runtime_data = bridge
+    _async_remove_stale_entities(hass, entry, bridge.entities)
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     return True
 
 
+def _async_remove_stale_entities(
+    hass: HomeAssistant, entry: ConfigEntry, entities: list[str]
+) -> None:
+    """Remove control entities of entities that are no longer forwarded."""
+    registry = er.async_get(hass)
+    for reg_entry in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if source_from_unique_id(reg_entry.unique_id) not in entities:
+            registry.async_remove(reg_entry.entity_id)
+
+
 async def async_unload_entry(hass: HomeAssistant, entry: Status2UdpConfigEntry) -> bool:
     """Unload a config entry."""
-    await entry.runtime_data.async_stop()
-    return True
+    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unloaded:
+        await entry.runtime_data.async_stop()
+    return unloaded
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:

@@ -63,7 +63,7 @@ async def _setup(hass: HomeAssistant, port: int):
 
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"],
-        {"name": "Mein HA", "host": "127.0.0.1", "port": port, "prefix": "ha/", "refresh_interval": 0},
+        {"name": "Mein HA", "host": "127.0.0.1", "port": port, "prefix": "ha/"},
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY, result
     await hass.async_block_till_done()
@@ -113,7 +113,18 @@ async def test_reload_sends_only_changes(hass: HomeAssistant, receiver) -> None:
     assert await _drain(receiver) == [b"ha/sensor.temp=19"]
 
 
-async def test_refresh_interval_resends_all(hass: HomeAssistant, receiver) -> None:
+def _control(hass: HomeAssistant, entry, source: str, kind: str) -> str:
+    from homeassistant.helpers import entity_registry as er
+
+    platform = {"enabled": "switch", "interval": "number", "send": "button"}[kind]
+    entity_id = er.async_get(hass).async_get_entity_id(
+        platform, DOMAIN, f"{entry.entry_id}|{source}|{kind}"
+    )
+    assert entity_id, (source, kind)
+    return entity_id
+
+
+async def test_refresh_interval_resends_entity(hass: HomeAssistant, receiver) -> None:
     from datetime import timedelta
 
     from homeassistant.util import dt as dt_util
@@ -121,18 +132,78 @@ async def test_refresh_interval_resends_all(hass: HomeAssistant, receiver) -> No
 
     entry = await _setup(hass, receiver.port)
     await _drain(receiver)
-    hass.config_entries.async_update_entry(
-        entry, options={**entry.options, "refresh_interval": 60}
+    number = _control(hass, entry, "sensor.temp", "interval")
+    assert hass.states.get(number).state == "0"
+
+    await hass.services.async_call(
+        "number", "set_value", {"entity_id": number, "value": 60}, blocking=True
     )
-    await hass.async_block_till_done()
+    assert hass.states.get(number).state == "60"
     assert await _drain(receiver) == []
 
     async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=61))
     await hass.async_block_till_done()
-    assert sorted(await _drain(receiver)) == [
-        b"ha/binary_sensor.door=0",
-        b"ha/sensor.temp=21.5",
-    ]
+    assert await _drain(receiver) == [b"ha/sensor.temp=21.5"]
+
+    # Setting survives a reload.
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get(number).state == "60"
+
+
+async def test_legacy_global_interval_becomes_default(hass: HomeAssistant, receiver) -> None:
+    entry = await _setup(hass, receiver.port)
+    hass.config_entries.async_update_entry(
+        entry, options={**entry.options, "refresh_interval": 300}
+    )
+    await hass.async_block_till_done()
+    # Settings already stored -> unchanged; a newly added entity gets 300.
+    assert hass.states.get(_control(hass, entry, "sensor.temp", "interval")).state == "0"
+    hass.states.async_set("sensor.new", "1")
+    hass.config_entries.async_update_entry(
+        entry, options={**entry.options, "entities": ["sensor.temp", "sensor.new"]}
+    )
+    await hass.async_block_till_done()
+    assert hass.states.get(_control(hass, entry, "sensor.new", "interval")).state == "300"
+
+
+async def test_enabled_switch_and_send_button(hass: HomeAssistant, receiver) -> None:
+    from homeassistant.exceptions import HomeAssistantError
+
+    entry = await _setup(hass, receiver.port)
+    await _drain(receiver)
+    switch = _control(hass, entry, "binary_sensor.door", "enabled")
+    button = _control(hass, entry, "binary_sensor.door", "send")
+    assert hass.states.get(switch).state == "on"
+    assert hass.states.get(switch).name == "Mein HA Tür sending"
+
+    await hass.services.async_call("switch", "turn_off", {"entity_id": switch}, blocking=True)
+    hass.states.async_set("binary_sensor.door", "on")
+    hass.states.async_set("sensor.temp", "23")
+    await hass.async_block_till_done()
+    assert await _drain(receiver) == [b"ha/sensor.temp=23"]
+
+    # Button sends even when switched off and unchanged.
+    await hass.services.async_call("button", "press", {"entity_id": button}, blocking=True)
+    await hass.services.async_call("button", "press", {"entity_id": button}, blocking=True)
+    assert await _drain(receiver) == [b"ha/binary_sensor.door=1", b"ha/binary_sensor.door=1"]
+
+    # Switching on again only sends if the value differs from the last one sent.
+    hass.states.async_set("binary_sensor.door", "off")
+    await hass.async_block_till_done()
+    await hass.services.async_call("switch", "turn_on", {"entity_id": switch}, blocking=True)
+    assert await _drain(receiver) == [b"ha/binary_sensor.door=0"]
+
+    # Switch state survives a reload.
+    await hass.services.async_call("switch", "turn_off", {"entity_id": switch}, blocking=True)
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get(switch).state == "off"
+
+    hass.states.async_set("binary_sensor.door", "unavailable")
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call("button", "press", {"entity_id": button}, blocking=True)
+    assert await _drain(receiver) == []
 
 
 async def test_duplicate_aborts_with_error(hass: HomeAssistant, receiver) -> None:
@@ -145,7 +216,7 @@ async def test_duplicate_aborts_with_error(hass: HomeAssistant, receiver) -> Non
     )
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"],
-        {"name": "x", "host": "127.0.0.1", "port": receiver.port, "prefix": "", "refresh_interval": 0},
+        {"name": "x", "host": "127.0.0.1", "port": receiver.port, "prefix": ""},
     )
     assert result["errors"] == {"base": "already_configured"}
 
@@ -172,6 +243,15 @@ async def test_options_entities(hass: HomeAssistant, receiver) -> None:
     hass.states.async_set("sensor.temp", "23")
     await hass.async_block_till_done()
     assert await _drain(receiver) == [b"ha/sensor.temp=23"]
+
+    # Controls of the removed entity are gone from the registry.
+    from homeassistant.helpers import entity_registry as er
+
+    sources = {
+        e.unique_id.split("|")[1]
+        for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
+    }
+    assert sources == {"sensor.temp"}
 
 
 async def test_template_download(hass: HomeAssistant, hass_client_no_auth, receiver) -> None:

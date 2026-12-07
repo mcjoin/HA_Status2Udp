@@ -8,7 +8,7 @@
           "entities": "Entitäten"
         },
         "data_description": {
-          "entities": "Ein/Aus-artige Zustände (on, open, home, locked, …) werden als 1/0 gesendet, numerische Zustände als Zahl. Andere Zustände werden übersprungen. Es werden nur Werte gesendet, die sich vom zuletzt gesendeten Wert unterscheiden."
+          "entities": "Ein/Aus-artige Zustände (on, open, home, locked, …) werden als 1/0 gesendet, numerische Zustände als Zahl. Andere Zustände werden übersprungen. Es werden nur Werte gesendet, die sich vom zuletzt gesendeten Wert unterscheiden. Pro Entität legt die Integration einen Schalter (Senden an/aus), ein Wiederholungsintervall und einen Button zum sofortigen Senden an."
         }
       },
       "miniserver": {
@@ -17,14 +17,12 @@
           "name": "Name",
           "host": "IP-Adresse oder Hostname des Miniservers",
           "port": "UDP-Port",
-          "prefix": "Nachrichten-Präfix",
-          "refresh_interval": "Wiederholungsintervall"
+          "prefix": "Nachrichten-Präfix"
         },
         "data_description": {
           "name": "Wird auch als Titel des virtuellen UDP-Eingangs in Loxone verwendet.",
           "port": "Muss zum Port des virtuellen UDP-Eingangs in Loxone Config passen.",
-          "prefix": "Pakete haben die Form PRÄFIX + entity_id + \"=\" + Wert, z. B. ha/sensor.temperatur=21.5.",
-          "refresh_interval": "Es werden nur geänderte Werte gesendet. Optional: ALLE Werte zyklisch erneut senden, auch unveränderte (z. B. nach Neustart des Miniservers). 0 = aus."
+          "prefix": "Pakete haben die Form PRÄFIX + entity_id + \"=\" + Wert, z. B. ha/sensor.temperatur=21.5."
         }
       }
     },
@@ -57,12 +55,10 @@
           "name": "Name",
           "host": "IP-Adresse oder Hostname des Miniservers",
           "port": "UDP-Port",
-          "prefix": "Nachrichten-Präfix",
-          "refresh_interval": "Wiederholungsintervall"
+          "prefix": "Nachrichten-Präfix"
         },
         "data_description": {
-          "prefix": "Nach einer Änderung des Präfix muss die Vorlage in Loxone Config neu importiert werden.",
-          "refresh_interval": "Es werden nur geänderte Werte gesendet. Optional: ALLE Werte zyklisch erneut senden, auch unveränderte (z. B. nach Neustart des Miniservers). 0 = aus."
+          "prefix": "Nach einer Änderung des Präfix muss die Vorlage in Loxone Config neu importiert werden."
         }
       },
       "loxone_template": {
@@ -148,6 +144,26 @@
     },
     "send_failed": {
       "message": "Senden an {host}:{port} fehlgeschlagen."
+    },
+    "no_value": {
+      "message": "{entity_id} hat keinen sendbaren Wert (nicht verfügbar, unbekannt oder Text)."
+    }
+  },
+  "entity": {
+    "switch": {
+      "enabled": {
+        "name": "{entity} senden"
+      }
+    },
+    "number": {
+      "interval": {
+        "name": "{entity} Wiederholungsintervall"
+      }
+    },
+    "button": {
+      "send": {
+        "name": "{entity} jetzt senden"
+      }
     }
   }
 }

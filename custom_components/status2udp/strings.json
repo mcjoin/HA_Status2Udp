@@ -8,7 +8,7 @@
           "entities": "Entities"
         },
         "data_description": {
-          "entities": "On/off-like states (on, open, home, locked, ...) are sent as 1/0, numeric states as number. Other states are skipped. Only values that differ from the last value sent are transmitted."
+          "entities": "On/off-like states (on, open, home, locked, ...) are sent as 1/0, numeric states as number. Other states are skipped. Only values that differ from the last value sent are transmitted. Per entity, the integration adds a switch (sending on/off), a resend interval and a button to send the current state."
         }
       },
       "miniserver": {
@@ -17,14 +17,12 @@
           "name": "Name",
           "host": "Miniserver IP address or hostname",
           "port": "UDP port",
-          "prefix": "Message prefix",
-          "refresh_interval": "Resend interval"
+          "prefix": "Message prefix"
         },
         "data_description": {
           "name": "Also used as title of the Loxone virtual UDP input.",
           "port": "Must match the port of the virtual UDP input in Loxone Config.",
-          "prefix": "Packets look like PREFIX + entity_id + \"=\" + value, e.g. ha/sensor.temperature=21.5.",
-          "refresh_interval": "Only changed values are sent. Optional: resend ALL values periodically, even unchanged ones (e.g. after a Miniserver restart). 0 = off."
+          "prefix": "Packets look like PREFIX + entity_id + \"=\" + value, e.g. ha/sensor.temperature=21.5."
         }
       }
     },
@@ -57,12 +55,10 @@
           "name": "Name",
           "host": "Miniserver IP address or hostname",
           "port": "UDP port",
-          "prefix": "Message prefix",
-          "refresh_interval": "Resend interval"
+          "prefix": "Message prefix"
         },
         "data_description": {
-          "prefix": "Changing the prefix requires re-importing the template in Loxone Config.",
-          "refresh_interval": "Only changed values are sent. Optional: resend ALL values periodically, even unchanged ones (e.g. after a Miniserver restart). 0 = off."
+          "prefix": "Changing the prefix requires re-importing the template in Loxone Config."
         }
       },
       "loxone_template": {
@@ -148,6 +144,26 @@
     },
     "send_failed": {
       "message": "Sending to {host}:{port} failed."
+    },
+    "no_value": {
+      "message": "{entity_id} has no value that can be sent (unavailable, unknown or text)."
+    }
+  },
+  "entity": {
+    "switch": {
+      "enabled": {
+        "name": "{entity} sending"
+      }
+    },
+    "number": {
+      "interval": {
+        "name": "{entity} resend interval"
+      }
+    },
+    "button": {
+      "send": {
+        "name": "{entity} send now"
+      }
     }
   }
 }

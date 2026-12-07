@@ -9,7 +9,7 @@ Home-Assistant-Integration, die Zustandsänderungen ausgewählter Entitäten per
 - Ein/Aus-Zustände → `1`/`0`, numerische Zustände → Zahl (Punkt als Dezimaltrennzeichen)
 - `unavailable`/`unknown` und nicht-numerische Zustände werden nicht gesendet (Loxone behält den letzten Wert)
 - **Nur Änderungen:** Ein Wert wird nur gesendet, wenn er sich vom zuletzt gesendeten Wert unterscheidet. Der letzte Wert je Entität wird gespeichert, auch über Neustarts von Home Assistant hinweg (`on → unavailable → on` sendet also nichts erneut). Beim Start werden nur Werte gesendet, die sich in der Zwischenzeit geändert haben.
-- Optional: Wiederholungsintervall, das zyklisch **alle** Werte sendet, auch unveränderte (z. B. damit nach einem Neustart des Miniservers alles wieder da ist). Standard: aus (0)
+- **Pro Entität steuerbar** (siehe unten): Senden an/aus, eigenes Wiederholungsintervall, Status manuell senden
 - Download einer **VIU_*.xml** für *Virtueller UDP Eingang → Vorlage importieren* in Loxone Config
 - Mehrere Miniserver = mehrere Einträge der Integration
 
@@ -39,6 +39,18 @@ Das Präfix (Standard `ha/`) verhindert, dass sich Befehlserkennungen überschne
 | `off`, `false`, `not_home`, `closed`, `unlocked`, `clear`, `idle`, `paused`, `inactive` | `0` |
 | Zahl, z. B. `21.50` | `21.5` |
 | `unavailable`, `unknown`, sonstiger Text | – (nicht gesendet) |
+
+## Steuer-Entitäten pro Entität
+
+Die Integration legt ein Gerät für den Miniserver an. Darin gibt es für jede weitergeleitete Entität:
+
+| Entität | Funktion |
+|---|---|
+| Schalter **„<Name> senden“** | Aus: Änderungen dieser Entität werden nicht gesendet. Beim Wiedereinschalten wird der aktuelle Wert gesendet, falls er sich vom zuletzt gesendeten unterscheidet. |
+| Zahl **„<Name> Wiederholungsintervall“** | Sendet den Wert alle N Sekunden, auch unverändert (z. B. damit nach einem Neustart des Miniservers alles wieder da ist). `0` = aus (Standard). |
+| Button **„<Name> jetzt senden“** | Sendet den aktuellen Wert sofort, auch wenn er unverändert ist oder das Senden ausgeschaltet ist. |
+
+Die Einstellungen bleiben über Neustarts erhalten. Das frühere globale Wiederholungsintervall gibt es nicht mehr; ein dort eingestellter Wert wird als Startwert für die Entitäten übernommen.
 
 ## Aktionen (für Automationen und Skripte)
 
