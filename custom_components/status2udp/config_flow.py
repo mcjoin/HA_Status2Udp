@@ -21,11 +21,9 @@ from homeassistant.helpers import selector
 from .const import (
     CONF_ENTITIES,
     CONF_PREFIX,
-    CONF_REFRESH_INTERVAL,
     DEFAULT_NAME,
     DEFAULT_PORT,
     DEFAULT_PREFIX,
-    DEFAULT_REFRESH_INTERVAL,
     DOMAIN,
 )
 from .download import async_signed_template_url
@@ -59,18 +57,6 @@ def _miniserver_schema(defaults: dict[str, Any]) -> vol.Schema:
             vol.Optional(
                 CONF_PREFIX, default=defaults.get(CONF_PREFIX, DEFAULT_PREFIX)
             ): selector.TextSelector(),
-            vol.Required(
-                CONF_REFRESH_INTERVAL,
-                default=defaults.get(CONF_REFRESH_INTERVAL, DEFAULT_REFRESH_INTERVAL),
-            ): selector.NumberSelector(
-                selector.NumberSelectorConfig(
-                    min=0,
-                    max=86400,
-                    step=1,
-                    unit_of_measurement="s",
-                    mode=selector.NumberSelectorMode.BOX,
-                )
-            ),
         }
     )
 
@@ -87,7 +73,6 @@ async def _async_validate_miniserver(
         CONF_HOST: str(user_input[CONF_HOST]).strip(),
         CONF_PORT: int(user_input[CONF_PORT]),
         CONF_PREFIX: str(user_input.get(CONF_PREFIX) or ""),
-        CONF_REFRESH_INTERVAL: int(user_input[CONF_REFRESH_INTERVAL]),
     }
 
     if "\\" in data[CONF_PREFIX] or "=" in data[CONF_PREFIX]:
